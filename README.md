@@ -1,3 +1,17 @@
+---
+title: Dataset Quality Inspector
+emoji: 🔍
+colorFrom: blue
+colorTo: green
+sdk: docker
+pinned: false
+tags:
+  - openenv
+  - dataset-quality
+  - bias-detection
+  - data-cleaning
+---
+
 # Dataset Quality Inspector Agent
 
 **Meta × Hugging Face × OpenEnv Hackathon Submission**
