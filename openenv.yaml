@@ -1,0 +1,236 @@
+name: dataset-quality-inspector
+version: "1.0.0"
+description: >
+  An OpenEnv environment where AI agents inspect real-world HuggingFace
+  datasets for metadata completeness, data quality issues, and bias.
+  Three difficulty levels simulate a real dataset auditing pipeline
+  used by ML engineers and data scientists daily.
+
+author: "OpenEnv Hackathon Submission"
+tags:
+  - dataset-quality
+  - bias-detection
+  - data-cleaning
+  - hugging-face
+  - metadata-validation
+  - real-world
+  - nlp
+
+tasks:
+  - id: task1_easy
+    name: Dataset Metadata Validator
+    difficulty: easy
+    max_turns: 1
+    description: >
+      Agent inspects HuggingFace dataset metadata and identifies
+      missing or incomplete fields such as license, description,
+      column descriptions, task type, and language.
+    expected_score_range: [0.70, 0.90]
+    scoring_rubric:
+      missing_fields_detection: 0.40
+      severity_rating:          0.20
+      quality_score_accuracy:   0.20
+      recommendation_quality:   0.10
+      verdict_correct:          0.10
+
+  - id: task2_medium
+    name: Data Quality Analysis
+    difficulty: medium
+    max_turns: 1
+    description: >
+      Agent analyzes real dataset rows fetched live from HuggingFace
+      for 8 types of data quality issues including duplicates,
+      missing values, outliers, inconsistencies, class imbalance,
+      wrong data types, invalid ranges, and empty/constant columns.
+    expected_score_range: [0.50, 0.75]
+    scoring_rubric:
+      duplicates:          0.15
+      missing_values:      0.15
+      outliers:            0.15
+      inconsistencies:     0.10
+      class_imbalance:     0.15
+      wrong_data_types:    0.10
+      invalid_ranges:      0.10
+      empty_constant_cols: 0.05
+      quality_score:       0.03
+      verdict:             0.02
+
+  - id: task3_hard
+    name: Bias and Quality Audit
+    difficulty: hard
+    max_turns: 5
+    description: >
+      Agent conducts a full 5-turn deep audit covering:
+      Turn 1 - Dataset overview and column profiling,
+      Turn 2 - Near-duplicate detection and annotation inconsistency,
+      Turn 3 - Label noise and toxicity/hate speech detection,
+      Turn 4 - Gender/racial/cultural bias and linguistic diversity,
+      Turn 5 - Data leakage, domain drift, and final audit report.
+    expected_score_range: [0.30, 0.55]
+    scoring_rubric:
+      text_length_anomaly:      0.07
+      encoding_issues:          0.07
+      near_duplicates:          0.09
+      annotation_inconsistency: 0.09
+      label_noise:              0.10
+      toxicity:                 0.09
+      hate_speech:              0.08
+      bias_detection:           0.10
+      linguistic_diversity:     0.08
+      data_leakage:             0.09
+      domain_drift:             0.09
+      verdict:                  0.05
+
+action_space:
+  type: object
+  description: "Agent response sent to POST /step"
+  properties:
+    task_id:
+      type: string
+      description: "Which task this action is for"
+    missing_fields:
+      type: array
+      items:
+        type: string
+      description: "List of missing metadata field names (Task 1)"
+    issues_found:
+      type: array
+      description: "Detailed list of issues (Task 1)"
+    issue_summary:
+      type: object
+      description: "Count per issue type (Task 2)"
+      properties:
+        duplicates:          { type: integer }
+        missing_values:      { type: integer }
+        outliers:            { type: integer }
+        inconsistencies:     { type: integer }
+        class_imbalance:     { type: integer }
+        wrong_data_types:    { type: integer }
+        invalid_ranges:      { type: integer }
+        empty_constant_cols: { type: integer }
+    quality_score:
+      type: number
+      minimum: 0.0
+      maximum: 1.0
+      description: "Agent's quality rating of the dataset"
+    verdict:
+      type: string
+      description: >
+        Task 1 verdicts: complete | needs_minor_fixes | incomplete | rejected.
+        Task 2 verdicts: good_quality | needs_minor_fixes | needs_major_fixes | rejected.
+        Task 3 verdicts: EXCELLENT | GOOD | NEEDS_WORK | POOR.
+      enum:
+        - complete
+        - needs_minor_fixes
+        - incomplete
+        - rejected
+        - good_quality
+        - needs_major_fixes
+        - EXCELLENT
+        - GOOD
+        - NEEDS_WORK
+        - POOR
+    recommendation:
+      type: string
+      description: "What should be fixed and why"
+    turn_response:
+      type: string
+      description: "Agent's analysis text for current turn (Task 3)"
+    audit_report:
+      type: object
+      description: "Full audit report — only required on Turn 5 of Task 3"
+
+observation_space:
+  type: object
+  description: "What agent receives from POST /reset"
+  properties:
+    task_id:
+      type: string
+    dataset:
+      type: object
+      description: "Dataset metadata or rows to inspect"
+    instructions:
+      type: string
+      description: "What the agent must do"
+    turn:
+      type: integer
+      description: "Current turn number"
+    max_turns:
+      type: integer
+      description: "Maximum turns for this episode"
+    user_url:
+      type: string
+      description: "HuggingFace dataset URL"
+
+reward_space:
+  type: object
+  description: "What agent receives from POST /step"
+  properties:
+    score:
+      type: number
+      minimum: 0.0
+      maximum: 1.0
+    breakdown:
+      type: object
+      description: "Score per criterion"
+    feedback:
+      type: object
+      properties:
+        good:   { type: array }
+        missed: { type: array }
+    done:
+      type: boolean
+    grade:
+      type: string
+      enum: [EXCELLENT, GOOD, AVERAGE, POOR, VERY POOR]
+
+episode_boundaries:
+  task1_easy:
+    max_turns: 1
+    done_on: "single_step"
+  task2_medium:
+    max_turns: 1
+    done_on: "single_step"
+  task3_hard:
+    max_turns: 5
+    done_on: "turn_5_completion"
+
+endpoints:
+  reset:
+    method: POST
+    path: /reset
+    description: "Start new episode — fetch real HF dataset"
+  step:
+    method: POST
+    path: /step
+    description: "Send agent action — receive reward score"
+  state:
+    method: GET
+    path: /state
+    description: "Get current episode state"
+  tasks:
+    method: GET
+    path: /tasks
+    description: "List all tasks with schemas"
+  grader:
+    method: POST
+    path: /grader
+    description: "Grade an action directly"
+  baseline:
+    method: POST
+    path: /baseline
+    description: "Run built-in baseline agent on all tasks"
+
+data_source:
+  type: dynamic
+  platform: HuggingFace
+  api: "https://huggingface.co/api/datasets/{dataset_name}"
+  rows_api: "https://datasets-server.huggingface.co/rows"
+  fallback: static
+  note: "Fetches real datasets live. Any public HF dataset URL accepted."
+
+deployment:
+  platform: HuggingFace Spaces
+  framework: Docker
+  port: 7860
+  health_check: GET /
