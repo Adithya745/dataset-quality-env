@@ -193,7 +193,7 @@ def reset(req: ResetRequest):
 
         observation = {
             "task_id":      "task1_easy",
-            "dataset":      dataset,
+            "dataset":      dataset if isinstance(dataset, dict) else {},
             "instructions": (
                 "You are a professional dataset quality inspector. "
                 "Analyze the dataset metadata below carefully.\n"
@@ -211,7 +211,7 @@ def reset(req: ResetRequest):
             "user_url":  req.user_url
         }
         SESSION.current_obs = observation
-        return observation
+        return JSONResponse(content=observation)
 
     # ── TASK 2 ──
     elif req.task_id == "task2_medium":
@@ -281,7 +281,7 @@ def reset(req: ResetRequest):
             "user_url":  req.user_url
         }
         SESSION.current_obs = observation
-        return observation
+        return JSONResponse(content=observation)
 
     # ── TASK 3 ──
     elif req.task_id == "task3_hard":
@@ -306,7 +306,7 @@ def reset(req: ResetRequest):
             "user_url":  req.user_url
         }
         SESSION.current_obs = observation
-        return observation
+        return JSONResponse(content=observation)
 
     else:
         raise HTTPException(

@@ -26,9 +26,10 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir uvicorn
 
 # Copy full project and set permissions
-COPY --chown=1000:1000 . .
+COPY . .
 
 # Create non-root user (HF Spaces requirement)
 RUN useradd -m -u 1000 user
