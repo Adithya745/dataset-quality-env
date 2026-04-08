@@ -253,110 +253,113 @@ def grade_t2(agent_action, correct):
     return {"score":final,"grade":gl,"comment":cm,"breakdown":breakdown,
             "feedback":{"good":feedback_good,"missed":feedback_missed},"done":True,"task_id":"task2_medium"}
 
+if __name__ == "__main__":
 
-# ─────────────────────────────────────────────
-# USER INPUT PLACEHOLDER
-# ─────────────────────────────────────────────
 
-print("=" * 60)
-print("GRADER 2 - Data Quality Analysis Scorer")
-print("=" * 60)
-print()
-print("INSTRUCTIONS:")
-print("  Step 1 -> Enter the dataset name")
-print("  Step 2 -> Paste your task2 JSON output")
-print("  Step 3 -> Type END and press Enter")
-print("  Step 4 -> See your score!")
-print()
 
-# ── STEP 1: Dataset name ──
-print("-" * 60)
-print("STEP 1: Enter the dataset name from your task2 run")
-print("Examples:")
-print("  FINAL-Bench/World-Model")
-print("  imdb")
-print("  ag_news")
-print("-" * 60)
+    # ─────────────────────────────────────────────
+    # USER INPUT PLACEHOLDER
+    # ─────────────────────────────────────────────
 
-dataset_name = input("\nDataset name: ").strip()
-
-print(f"\nFetching rows from '{dataset_name}'...")
-rows, columns = fetch_rows(dataset_name)
-
-if rows is None:
-    print("ERROR: Could not fetch rows. Check dataset name and try again.")
-else:
-    print(f"Fetched {len(rows)} rows, {len(columns)} columns")
-    correct = rerun_checks_t2(rows, columns)
-
-    print("\nGROUND TRUTH (what correct answer looks like):")
-    for k, v in correct.items():
-        if k != "total_issues":
-            print(f"  {k:<25} : {v}")
-
-    # ── STEP 2: Paste task2 JSON output ──
+    print("=" * 60)
+    print("GRADER 2 - Data Quality Analysis Scorer")
+    print("=" * 60)
     print()
+    print("INSTRUCTIONS:")
+    print("  Step 1 -> Enter the dataset name")
+    print("  Step 2 -> Paste your task2 JSON output")
+    print("  Step 3 -> Type END and press Enter")
+    print("  Step 4 -> See your score!")
+    print()
+
+    # ── STEP 1: Dataset name ──
     print("-" * 60)
-    print("STEP 2: Paste your task2 JSON output below")
-    print("(Copy the 'COPY BELOW INTO grader2.py' section from task2)")
-    print()
-    print("When finished pasting, type END on a new line and press Enter")
+    print("STEP 1: Enter the dataset name from your task2 run")
+    print("Examples:")
+    print("  FINAL-Bench/World-Model")
+    print("  imdb")
+    print("  ag_news")
     print("-" * 60)
-    print()
 
-    lines = []
-    while True:
-        line = input()
-        if line.strip().upper() == "END":
-            break
-        lines.append(line)
+    dataset_name = input("\nDataset name: ").strip()
 
-    raw_input = "\n".join(lines).strip()
+    print(f"\nFetching rows from '{dataset_name}'...")
+    rows, columns = fetch_rows(dataset_name)
 
-    try:
-        agent_action = json.loads(raw_input)
-        print("\nJSON parsed successfully!")
-    except json.JSONDecodeError as e:
-        print(f"\nERROR: Invalid JSON — {e}")
-        print("Make sure you copied the complete JSON block.")
-        agent_action = None
+    if rows is None:
+        print("ERROR: Could not fetch rows. Check dataset name and try again.")
+    else:
+        print(f"Fetched {len(rows)} rows, {len(columns)} columns")
+        correct = rerun_checks_t2(rows, columns)
 
-    if agent_action:
-        result = grade_t2(agent_action, correct)
+        print("\nGROUND TRUTH (what correct answer looks like):")
+        for k, v in correct.items():
+            if k != "total_issues":
+                print(f"  {k:<25} : {v}")
 
-        print("\n" + "=" * 60)
-        print("GRADING RESULTS")
-        print("=" * 60)
-        print(f"\nFINAL SCORE : {result['score']} / 1.0")
-        print(f"GRADE       : {result['grade']}")
-        print(f"COMMENT     : {result['comment']}")
+        # ── STEP 2: Paste task2 JSON output ──
+        print()
+        print("-" * 60)
+        print("STEP 2: Paste your task2 JSON output below")
+        print("(Copy the 'COPY BELOW INTO grader2.py' section from task2)")
+        print()
+        print("When finished pasting, type END on a new line and press Enter")
+        print("-" * 60)
+        print()
 
-        print("\nSCORE BREAKDOWN:")
-        print(f"  {'Check':<30} {'Score':>10} {'Max':>8}")
-        print(f"  {'-'*50}")
-        for key, val in result['breakdown'].items():
-            bar = "#" * int(val * 40)
-            print(f"  {key:<30} {val:>10.4f} {WEIGHTS.get(key,0):>8.2f}  [{bar}]")
-        print(f"  {'TOTAL':<30} {result['score']:>10.4f} {'1.00':>8}")
+        lines = []
+        while True:
+            line = input()
+            if line.strip().upper() == "END":
+                break
+            lines.append(line)
 
-        print("\nWHAT YOU DID WELL:")
-        if result['feedback']['good']:
-            for item in result['feedback']['good']: print(f"  + {item}")
-        else:
-            print("  (nothing yet)")
+        raw_input = "\n".join(lines).strip()
 
-        print("\nWHAT YOU MISSED:")
-        if result['feedback']['missed']:
-            for item in result['feedback']['missed']: print(f"  - {item}")
-        else:
-            print("  (nothing — perfect!)")
+        try:
+            agent_action = json.loads(raw_input)
+            print("\nJSON parsed successfully!")
+        except json.JSONDecodeError as e:
+            print(f"\nERROR: Invalid JSON — {e}")
+            print("Make sure you copied the complete JSON block.")
+            agent_action = None
 
-        print("\n" + "=" * 60)
-        print("RESULT IN JSON FORMAT:")
-        print(json.dumps({
-            "score":     result['score'],
-            "grade":     result['grade'],
-            "breakdown": result['breakdown'],
-            "feedback":  result['feedback']
-        }, indent=2))
-        print("=" * 60)
+        if agent_action:
+            result = grade_t2(agent_action, correct)
+
+            print("\n" + "=" * 60)
+            print("GRADING RESULTS")
+            print("=" * 60)
+            print(f"\nFINAL SCORE : {result['score']} / 1.0")
+            print(f"GRADE       : {result['grade']}")
+            print(f"COMMENT     : {result['comment']}")
+
+            print("\nSCORE BREAKDOWN:")
+            print(f"  {'Check':<30} {'Score':>10} {'Max':>8}")
+            print(f"  {'-'*50}")
+            for key, val in result['breakdown'].items():
+                bar = "#" * int(val * 40)
+                print(f"  {key:<30} {val:>10.4f} {WEIGHTS.get(key,0):>8.2f}  [{bar}]")
+            print(f"  {'TOTAL':<30} {result['score']:>10.4f} {'1.00':>8}")
+
+            print("\nWHAT YOU DID WELL:")
+            if result['feedback']['good']:
+                for item in result['feedback']['good']: print(f"  + {item}")
+            else:
+                print("  (nothing yet)")
+
+            print("\nWHAT YOU MISSED:")
+            if result['feedback']['missed']:
+                for item in result['feedback']['missed']: print(f"  - {item}")
+            else:
+                print("  (nothing — perfect!)")
+
+            print("\n" + "=" * 60)
+            print("RESULT IN JSON FORMAT:")
+            print(json.dumps({
+                "score":     result['score'],
+                "grade":     result['grade'],
+                "breakdown": result['breakdown'],
+                "feedback":  result['feedback']
+            }, indent=2))
+            print("=" * 60)

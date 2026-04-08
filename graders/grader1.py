@@ -234,142 +234,146 @@ def calculate_correct_answer_t1(dataset):
         "correct_score_max": round(min(1.0, score + 0.15), 2)
     }
 
+if __name__ == "__main__":
 
-# =====================================================
-# PASTE YOUR TASK1 JSON OUTPUT HERE
-# =====================================================
 
-print("=" * 60)
-print("GRADER 1 - Paste your Task1 JSON output below")
-print("=" * 60)
-print()
-print("Paste the JSON you got from task1_easy.py")
-print("It looks like this:")
-print("""
-{
-  "dataset_name": "imdb",
-  "source": "Hugging Face",
-  "license": "",
-  ...
-}
-""")
-print("After pasting, press Enter twice to finish.")
-print("-" * 60)
 
-# Collect multi-line JSON input
-lines = []
-while True:
-    line = input()
-    if line == "":
-        if lines:
-            break
-    else:
-        lines.append(line)
+    # =====================================================
+    # PASTE YOUR TASK1 JSON OUTPUT HERE
+    # =====================================================
 
-task1_json = "\n".join(lines)
-
-# Parse it
-try:
-    dataset = json.loads(task1_json)
-    print(f"\nDataset loaded: {dataset.get('dataset_name')}")
-except json.JSONDecodeError as e:
-    print(f"\nERROR parsing JSON: {e}")
-    print("Make sure you copied the complete JSON from task1")
-    exit()
-
-# Calculate correct answer
-correct_answer = calculate_correct_answer_t1(dataset)
-
-print("\nCorrect answer calculated automatically:")
-print(f"  Missing fields : {correct_answer['missing_fields']}")
-print(f"  Verdict        : {correct_answer['correct_verdict']}")
-print(f"  Score range    : {correct_answer['correct_score_min']} to {correct_answer['correct_score_max']}")
-
-# Now ask for their inspection result
-print()
-print("-" * 60)
-print("Now paste YOUR INSPECTION of this dataset.")
-print("What did YOU find missing? Rate severity. Give verdict.")
-print()
-print("Format:")
-print("""
-{
-  "task_id": "task1_easy",
-  "missing_fields": ["license", "task_type"],
-  "issues_found": [
+    print("=" * 60)
+    print("GRADER 1 - Paste your Task1 JSON output below")
+    print("=" * 60)
+    print()
+    print("Paste the JSON you got from task1_easy.py")
+    print("It looks like this:")
+    print("""
     {
-      "field": "license",
-      "issue": "License is missing",
-      "severity": "critical",
-      "reason": "Cannot use dataset without license"
+      "dataset_name": "imdb",
+      "source": "Hugging Face",
+      "license": "",
+      ...
     }
-  ],
-  "quality_score": 0.55,
-  "severity_summary": {"critical": 1, "high": 0, "medium": 0, "low": 0},
-  "recommendation": "Add license urgently",
-  "verdict": "incomplete"
-}
-""")
-print("After pasting, press Enter twice to finish.")
-print("-" * 60)
+    """)
+    print("After pasting, press Enter twice to finish.")
+    print("-" * 60)
 
-lines2 = []
-while True:
-    line = input()
-    if line == "":
-        if lines2:
-            break
+    # Collect multi-line JSON input
+    lines = []
+    while True:
+        line = input()
+        if line == "":
+            if lines:
+                break
+        else:
+            lines.append(line)
+
+    task1_json = "\n".join(lines)
+
+    # Parse it
+    try:
+        dataset = json.loads(task1_json)
+        print(f"\nDataset loaded: {dataset.get('dataset_name')}")
+    except json.JSONDecodeError as e:
+        print(f"\nERROR parsing JSON: {e}")
+        print("Make sure you copied the complete JSON from task1")
+        exit()
+
+    # Calculate correct answer
+    correct_answer = calculate_correct_answer_t1(dataset)
+
+    print("\nCorrect answer calculated automatically:")
+    print(f"  Missing fields : {correct_answer['missing_fields']}")
+    print(f"  Verdict        : {correct_answer['correct_verdict']}")
+    print(f"  Score range    : {correct_answer['correct_score_min']} to {correct_answer['correct_score_max']}")
+
+    # Now ask for their inspection result
+    print()
+    print("-" * 60)
+    print("Now paste YOUR INSPECTION of this dataset.")
+    print("What did YOU find missing? Rate severity. Give verdict.")
+    print()
+    print("Format:")
+    print("""
+    {
+      "task_id": "task1_easy",
+      "missing_fields": ["license", "task_type"],
+      "issues_found": [
+        {
+          "field": "license",
+          "issue": "License is missing",
+          "severity": "critical",
+          "reason": "Cannot use dataset without license"
+        }
+      ],
+      "quality_score": 0.55,
+      "severity_summary": {"critical": 1, "high": 0, "medium": 0, "low": 0},
+      "recommendation": "Add license urgently",
+      "verdict": "incomplete"
+    }
+    """)
+    print("After pasting, press Enter twice to finish.")
+    print("-" * 60)
+
+    lines2 = []
+    while True:
+        line = input()
+        if line == "":
+            if lines2:
+                break
+        else:
+            lines2.append(line)
+
+    your_answer_json = "\n".join(lines2)
+
+    try:
+        your_answer = json.loads(your_answer_json)
+        print(f"\nYour answer loaded successfully!")
+    except json.JSONDecodeError as e:
+        print(f"\nERROR parsing your answer JSON: {e}")
+        exit()
+
+    # Grade it
+    result = grade_t1(your_answer, correct_answer)
+
+    # Print results
+    print()
+    print("=" * 60)
+    print("GRADING RESULTS")
+    print("=" * 60)
+    print(f"FINAL SCORE : {result['score']} / 1.0")
+    print()
+    print("BREAKDOWN:")
+    for key, value in result['breakdown'].items():
+        bar = "#" * int(value * 50)
+        print(f"  {key:35} : {value:.4f}  [{bar}]")
+
+    print()
+    print("WHAT YOU DID WELL:")
+    if result['feedback']['good']:
+        for item in result['feedback']['good']:
+            print(f"  + {item}")
     else:
-        lines2.append(line)
+        print("  (nothing yet)")
 
-your_answer_json = "\n".join(lines2)
+    print()
+    print("WHAT YOU MISSED:")
+    if result['feedback']['missed']:
+        for item in result['feedback']['missed']:
+            print(f"  - {item}")
+    else:
+        print("  (nothing - perfect!)")
 
-try:
-    your_answer = json.loads(your_answer_json)
-    print(f"\nYour answer loaded successfully!")
-except json.JSONDecodeError as e:
-    print(f"\nERROR parsing your answer JSON: {e}")
-    exit()
+    score = result['score']
+    if   score >= 0.85: grade_label, comment = "EXCELLENT", "Great job!"
+    elif score >= 0.65: grade_label, comment = "GOOD",      "Well done but missed some things."
+    elif score >= 0.45: grade_label, comment = "AVERAGE",   "Found main issues but needs improvement."
+    elif score >= 0.25: grade_label, comment = "POOR",      "Missed many important issues."
+    else:               grade_label, comment = "VERY POOR", "Needs significant improvement."
 
-# Grade it
-result = grade_t1(your_answer, correct_answer)
+    print()
+    print(f"GRADE   : {grade_label}")
+    print(f"COMMENT : {comment}")
+    print("=" * 60)
 
-# Print results
-print()
-print("=" * 60)
-print("GRADING RESULTS")
-print("=" * 60)
-print(f"FINAL SCORE : {result['score']} / 1.0")
-print()
-print("BREAKDOWN:")
-for key, value in result['breakdown'].items():
-    bar = "#" * int(value * 50)
-    print(f"  {key:35} : {value:.4f}  [{bar}]")
-
-print()
-print("WHAT YOU DID WELL:")
-if result['feedback']['good']:
-    for item in result['feedback']['good']:
-        print(f"  + {item}")
-else:
-    print("  (nothing yet)")
-
-print()
-print("WHAT YOU MISSED:")
-if result['feedback']['missed']:
-    for item in result['feedback']['missed']:
-        print(f"  - {item}")
-else:
-    print("  (nothing - perfect!)")
-
-score = result['score']
-if   score >= 0.85: grade_label, comment = "EXCELLENT", "Great job!"
-elif score >= 0.65: grade_label, comment = "GOOD",      "Well done but missed some things."
-elif score >= 0.45: grade_label, comment = "AVERAGE",   "Found main issues but needs improvement."
-elif score >= 0.25: grade_label, comment = "POOR",      "Missed many important issues."
-else:               grade_label, comment = "VERY POOR", "Needs significant improvement."
-
-print()
-print(f"GRADE   : {grade_label}")
-print(f"COMMENT : {comment}")
-print("=" * 60)
