@@ -541,75 +541,35 @@ def analyze_data_quality(data):
 
 
 # ─────────────────────────────────────────────
-# USER INPUT + MAIN RUNNER
+# ─────────────────────────────────────────────
+# USER INPUT + MAIN RUNNER (only when executed directly)
 # ─────────────────────────────────────────────
 
-print("=" * 60)
-print("TASK 2 - Data Quality Analyzer (8 Checks)")
-print("=" * 60)
-print("Checks: Duplicates, Missing Values, Outliers,")
-print("        Inconsistencies, Class Imbalance,")
-print("        Wrong Data Types, Invalid Ranges,")
-print("        Empty/Constant Columns")
-print("=" * 60)
-print("Example URLs:")
-print("  https://huggingface.co/datasets/imdb")
-print("  https://huggingface.co/datasets/ag_news")
-print("  https://huggingface.co/datasets/emotion")
-print("  https://huggingface.co/datasets/banking77")
-print("=" * 60)
-
-user_url     = input("\nPaste your Hugging Face dataset URL: ").strip()
-dataset_name = extract_dataset_name(user_url)
-
-print(f"\nFetching rows from '{dataset_name}'...")
-data = fetch_dataset_rows_t2(dataset_name)
-
-if data is None:
-    print("\nCould not fetch rows from this dataset.")
-    print("Try one of these:")
+if __name__ == "__main__":
+    print("=" * 60)
+    print("TASK 2 - Data Quality Analyzer (8 Checks)")
+    print("=" * 60)
+    print("Example URLs:")
     print("  https://huggingface.co/datasets/imdb")
     print("  https://huggingface.co/datasets/ag_news")
-    print("  https://huggingface.co/datasets/emotion")
-else:
-    result = analyze_data_quality(data)
-
-    # ── Print Full JSON Output ──
-    print("\n" + "=" * 60)
-    print("RESULTS IN JSON FORMAT")
     print("=" * 60)
 
-    print("\n1. DATASET INFO:")
-    print(json.dumps(result["dataset_info"], indent=2))
+    user_url     = input("\nPaste your Hugging Face dataset URL: ").strip()
+    dataset_name = extract_dataset_name_t2(user_url)
 
-    print("\n2. QUALITY REPORT (summary):")
-    summary_only = {
-        "total_issues_found": result["quality_report"]["total_issues_found"],
-        "issue_summary":      result["quality_report"]["issue_summary"],
-        "quality_score":      result["quality_report"]["quality_score"],
-        "recommendations":    result["quality_report"]["recommendations"]
-    }
-    print(json.dumps(summary_only, indent=2))
+    print(f"\nFetching rows from '{dataset_name}'...")
+    data = fetch_dataset_rows_t2(dataset_name)
 
-    print("\n3. VERDICT:")
-    print(json.dumps(result["verdict"], indent=2))
+    if data is None:
+        print("\nCould not fetch rows from this dataset.")
+    else:
+        result = analyze_data_quality(data)
+        print("\n" + "=" * 60)
+        print("RESULTS IN JSON FORMAT")
+        print("=" * 60)
+        import json as _json
+        print(_json.dumps(result, indent=2))
 
-    print("\n4. ALL ISSUES FOUND (detailed):")
-    print(json.dumps(result["quality_report"]["issues_found"], indent=2))
-
-    print("\n" + "=" * 60)
-    print("COPY BELOW INTO grader2.py → YOUR_ANSWER")
-    print("=" * 60)
-    print(json.dumps(result["agent_action"], indent=2))
-
-    print("\n" + "=" * 60)
-    print("COPY BELOW INTO grader2.py → YOUR_DATASET_INFO")
-    print("=" * 60)
-    print(json.dumps(result["dataset_info"], indent=2))
-
-# ─────────────────────────────────────────────
-# EXPORTS for main.py
-# ─────────────────────────────────────────────
 
 TASK2 = {
     "task_id":    "task2_medium",

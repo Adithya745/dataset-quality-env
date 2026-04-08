@@ -212,87 +212,69 @@ def inspect_dataset(dataset):
 
 
 # ─────────────────────────────────────────────
-# USER INPUT
+# USER INPUT (only runs when executed directly)
 # ─────────────────────────────────────────────
 
-print("=" * 60)
-print("TASK 1 - Dataset Quality Inspector")
-print("=" * 60)
+if __name__ == "__main__":
+    print("=" * 60)
+    print("TASK 1 - Dataset Quality Inspector")
+    print("=" * 60)
 
-user_url     = input("Paste Hugging Face dataset URL: ").strip()
-dataset_name = extract_dataset_name(user_url)
+    user_url     = input("Paste Hugging Face dataset URL: ").strip()
+    dataset_name = extract_dataset_name(user_url)
 
-print(f"\nFetching '{dataset_name}' from Hugging Face...")
-dataset = fetch_from_huggingface(dataset_name)
+    print(f"\nFetching '{dataset_name}' from Hugging Face...")
+    dataset = fetch_from_huggingface(dataset_name)
 
-if dataset is None:
-    print("Could not fetch. Check URL and try again.")
-else:
-    inspection = inspect_dataset(dataset)
+    if dataset is None:
+        print("Could not fetch. Check URL and try again.")
+    else:
+        inspection = inspect_dataset(dataset)
 
-    # ─────────────────────────────────────────
-    # BUILD FINAL JSON OUTPUT
-    # This is what you copy into grader1.py
-    # ─────────────────────────────────────────
-
-    final_output = {
-
-        "dataset_info": dataset,
-
-        "quality_report": {
-            "missing_fields":   inspection["missing_fields"],
-            "critical_fields":  inspection["critical_fields"],
-            "high_fields":      inspection["high_fields"],
-            "medium_fields":    inspection["medium_fields"],
-            "low_fields":       inspection["low_fields"],
-            "issues_found":     inspection["issues_found"],
-            "severity_summary": inspection["severity_summary"],
-            "quality_score":    inspection["quality_score"],
-            "recommendation":   inspection["recommendation"]
-        },
-
-        "verdict": inspection["verdict"],
-
-        "agent_action": {
-            "task_id":          "task1_easy",
-            "missing_fields":   inspection["missing_fields"],
-            "issues_found":     inspection["issues_found"],
-            "quality_score":    inspection["quality_score"],
-            "severity_summary": inspection["severity_summary"],
-            "recommendation":   inspection["recommendation"],
-            "verdict":          inspection["verdict"]
+        final_output = {
+            "dataset_info": dataset,
+            "quality_report": {
+                "missing_fields":   inspection["missing_fields"],
+                "critical_fields":  inspection["critical_fields"],
+                "high_fields":      inspection["high_fields"],
+                "medium_fields":    inspection["medium_fields"],
+                "low_fields":       inspection["low_fields"],
+                "issues_found":     inspection["issues_found"],
+                "severity_summary": inspection["severity_summary"],
+                "quality_score":    inspection["quality_score"],
+                "recommendation":   inspection["recommendation"]
+            },
+            "verdict": inspection["verdict"],
+            "agent_action": {
+                "task_id":          "task1_easy",
+                "missing_fields":   inspection["missing_fields"],
+                "issues_found":     inspection["issues_found"],
+                "quality_score":    inspection["quality_score"],
+                "severity_summary": inspection["severity_summary"],
+                "recommendation":   inspection["recommendation"],
+                "verdict":          inspection["verdict"]
+            }
         }
-    }
 
-    # ─────────────────────────────────────────
-    # PRINT RESULTS
-    # ─────────────────────────────────────────
-
-    print("\n" + "=" * 60)
-    print("RESULTS IN JSON FORMAT")
-    print("=" * 60)
-
-    print("\n1. DATASET INFO:")
-    print(json.dumps(final_output["dataset_info"], indent=2))
-
-    print("\n2. QUALITY REPORT:")
-    print(json.dumps(final_output["quality_report"], indent=2))
-
-    print("\n3. VERDICT:")
-    print(json.dumps(final_output["verdict"], indent=2))
-
-    print("\n" + "=" * 60)
-    print("COPY FOR GRADER - paste agent_action into YOUR_ANSWER")
-    print("=" * 60)
-    print(json.dumps(final_output["agent_action"], indent=2))
-
-    print("\n" + "=" * 60)
-    print("COPY FOR GRADER - paste dataset_info into YOUR_DATASET")
-    print("=" * 60)
-    print(json.dumps(final_output["dataset_info"], indent=2))
+        print("\n" + "=" * 60)
+        print("RESULTS IN JSON FORMAT")
+        print("=" * 60)
+        print("\n1. DATASET INFO:")
+        print(json.dumps(final_output["dataset_info"], indent=2))
+        print("\n2. QUALITY REPORT:")
+        print(json.dumps(final_output["quality_report"], indent=2))
+        print("\n3. VERDICT:")
+        print(json.dumps(final_output["verdict"], indent=2))
+        print("\n" + "=" * 60)
+        print("COPY FOR GRADER - paste agent_action into YOUR_ANSWER")
+        print("=" * 60)
+        print(json.dumps(final_output["agent_action"], indent=2))
+        print("\n" + "=" * 60)
+        print("COPY FOR GRADER - paste dataset_info into YOUR_DATASET")
+        print("=" * 60)
+        print(json.dumps(final_output["dataset_info"], indent=2))
 
 
-# ─────────────────────────────────────────────
 # EXPORTS for main.py
 # ─────────────────────────────────────────────
 
